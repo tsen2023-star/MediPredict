@@ -206,7 +206,7 @@ a {
 .hero-image-card {
     background: white;
     border-radius: 25px;
-    padding: 25px 25px 56px;
+    padding: 25px;
     box-shadow: 0 25px 70px rgba(31, 88, 137, 0.13);
     border: 1px solid rgba(255, 255, 255, 0.9);
 }
@@ -327,16 +327,16 @@ a {
 }
 
 .hero-floating-card {
-    position: absolute;
-    bottom: -24px;
-    left: 20px;
-    display: flex;
+    position: relative;
+    margin-top: 16px;
+    display: inline-flex;
     align-items: center;
     gap: 13px;
     background: white;
     border-radius: 15px;
     padding: 15px 20px;
     box-shadow: var(--shadow);
+    border: 1px solid rgba(31, 88, 137, 0.08);
 }
 
 .hero-floating-card > i {
@@ -680,8 +680,7 @@ a {
     }
 
     .hero-floating-card {
-        left: 0;
-        bottom: -25px;
+        width: 100%;
     }
 
     .section-padding,
