@@ -102,6 +102,21 @@
                   <i class="bi bi-person-hearts text-success"></i> Maternal Health Risk Check
                 </a>
               </li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'predict_heart_failure' %}">
+                  <i class="bi bi-heart-half text-danger"></i> Heart Failure Risk Check
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'predict_hepatitis' %}">
+                  <i class="bi bi-virus text-warning"></i> Hepatitis C &amp; Fibrosis Check
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'predict_thyroid' %}">
+                  <i class="bi bi-clipboard2-heart text-primary"></i> Thyroid Risk Assessment
+                </a>
+              </li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'prediction_history' %}">
@@ -241,7 +256,7 @@
           <span>Medi<span>Predict</span></span>
         </a>
         <p class="text-white-50 small pe-lg-4">
-          MediPredict is an intelligent health-risk awareness platform leveraging machine learning to provide preliminary statistical assessments for Heart Disease, Diabetes, Liver Disease, Chronic Kidney Disease, Breast Cancer, Parkinson's Disease, and Maternal Health Risk.
+          MediPredict is an intelligent health-risk awareness platform leveraging machine learning to provide preliminary statistical assessments across 10 conditions including Heart Disease, Diabetes, Liver Disease, CKD, Breast Cancer, Parkinson's, Maternal Health, Heart Failure, Hepatitis C, and Thyroid Risk.
         </p>
       </div>
 
@@ -298,6 +313,21 @@
           <li class="mb-2">
             <a href="{% url 'predict_maternal' %}" class="text-white-50 text-decoration-none">
               <i class="bi bi-person-hearts text-success me-1"></i> Maternal Health Risk Prediction
+            </a>
+          </li>
+          <li class="mb-2">
+            <a href="{% url 'predict_heart_failure' %}" class="text-white-50 text-decoration-none">
+              <i class="bi bi-heart-half text-danger me-1"></i> Heart Failure Risk Prediction
+            </a>
+          </li>
+          <li class="mb-2">
+            <a href="{% url 'predict_hepatitis' %}" class="text-white-50 text-decoration-none">
+              <i class="bi bi-virus text-warning me-1"></i> Hepatitis C &amp; Fibrosis Prediction
+            </a>
+          </li>
+          <li class="mb-2">
+            <a href="{% url 'predict_thyroid' %}" class="text-white-50 text-decoration-none">
+              <i class="bi bi-clipboard2-heart text-primary me-1"></i> Thyroid Risk Assessment
             </a>
           </li>
         </ul>

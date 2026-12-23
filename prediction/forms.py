@@ -580,3 +580,284 @@ class MaternalForm(forms.Form):
         help_text="Resting pulse rate in beats per minute."
     )
 
+
+BINARY_YES_NO = [(0, "No (0)"), (1, "Yes (1)")]
+
+
+class HeartFailureForm(forms.Form):
+    age = forms.FloatField(
+        label="Age (Years)",
+        min_value=18,
+        max_value=110,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 60"}),
+        help_text="Patient age in years."
+    )
+    sex = forms.TypedChoiceField(
+        label="Biological Sex",
+        choices=SEX_CHOICES,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Biological sex (Male or Female)."
+    )
+    anaemia = forms.TypedChoiceField(
+        label="Anaemia (Low Red Blood Cells / Hemoglobin)",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Decrease of red blood cells or hemoglobin."
+    )
+    creatinine_phosphokinase = forms.FloatField(
+        label="Creatinine Phosphokinase - CPK (mcg/L)",
+        min_value=10,
+        max_value=10000,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 250"}),
+        help_text="Level of the CPK enzyme in the blood (normal ~10–120 mcg/L)."
+    )
+    diabetes = forms.TypedChoiceField(
+        label="History of Diabetes",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Whether the patient has diagnosed diabetes."
+    )
+    ejection_fraction = forms.FloatField(
+        label="Ejection Fraction (%)",
+        min_value=10,
+        max_value=85,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 45"}),
+        help_text="Percentage of blood leaving the heart at each contraction (normal 50–70%)."
+    )
+    high_blood_pressure = forms.TypedChoiceField(
+        label="Hypertension (High Blood Pressure)",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Whether the patient has clinically diagnosed hypertension."
+    )
+    platelets = forms.FloatField(
+        label="Platelets (kiloplatelets/mL)",
+        min_value=15000,
+        max_value=950000,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 263000"}),
+        help_text="Platelet count in the blood (normal ~150,000–450,000)."
+    )
+    serum_creatinine = forms.FloatField(
+        label="Serum Creatinine (mg/dL)",
+        min_value=0.3,
+        max_value=15.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 1.1"}),
+        help_text="Level of serum creatinine in the blood (normal 0.6–1.3 mg/dL)."
+    )
+    serum_sodium = forms.FloatField(
+        label="Serum Sodium (mEq/L)",
+        min_value=105,
+        max_value=160,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 138"}),
+        help_text="Level of serum sodium in the blood (normal 135–145 mEq/L)."
+    )
+    smoking = forms.TypedChoiceField(
+        label="Active / Regular Smoker",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Whether the patient smokes tobacco."
+    )
+
+
+class HepatitisForm(forms.Form):
+    age = forms.FloatField(
+        label="Age (Years)",
+        min_value=10,
+        max_value=100,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 45"}),
+        help_text="Patient age in years."
+    )
+    sex = forms.TypedChoiceField(
+        label="Biological Sex",
+        choices=SEX_CHOICES,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Biological sex (Male or Female)."
+    )
+    alb = forms.FloatField(
+        label="Albumin - ALB (g/L)",
+        min_value=10.0,
+        max_value=90.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 42.0"}),
+        help_text="Serum albumin concentration in g/L (normal ~35–50 g/L)."
+    )
+    alp = forms.FloatField(
+        label="Alkaline Phosphatase - ALP (U/L)",
+        min_value=5.0,
+        max_value=500.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 68.0"}),
+        help_text="Alkaline phosphatase enzyme level in U/L."
+    )
+    alt = forms.FloatField(
+        label="Alanine Aminotransferase - ALT (U/L)",
+        min_value=0.5,
+        max_value=500.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 24.0"}),
+        help_text="ALT (SGPT) liver enzyme level in U/L."
+    )
+    ast = forms.FloatField(
+        label="Aspartate Aminotransferase - AST (U/L)",
+        min_value=5.0,
+        max_value=500.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 26.0"}),
+        help_text="AST (SGOT) liver enzyme level in U/L."
+    )
+    bil = forms.FloatField(
+        label="Bilirubin - BIL (μmol/L)",
+        min_value=0.5,
+        max_value=300.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 9.5"}),
+        help_text="Total bilirubin concentration in μmol/L."
+    )
+    che = forms.FloatField(
+        label="Cholinesterase - CHE (kU/L)",
+        min_value=0.5,
+        max_value=25.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 8.2"}),
+        help_text="Serum cholinesterase enzyme activity in kU/L."
+    )
+    chol = forms.FloatField(
+        label="Cholesterol - CHOL (mmol/L)",
+        min_value=1.0,
+        max_value=15.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 5.2"}),
+        help_text="Serum cholesterol level in mmol/L."
+    )
+    crea = forms.FloatField(
+        label="Creatinine - CREA (μmol/L)",
+        min_value=5.0,
+        max_value=1200.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 80.0"}),
+        help_text="Serum creatinine in μmol/L."
+    )
+    ggt = forms.FloatField(
+        label="Gamma-Glutamyl Transferase - GGT (U/L)",
+        min_value=2.0,
+        max_value=700.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 25.0"}),
+        help_text="GGT enzyme level in U/L; elevated in biliary/hepatic stress."
+    )
+    prot = forms.FloatField(
+        label="Total Protein - PROT (g/L)",
+        min_value=30.0,
+        max_value=110.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 72.0"}),
+        help_text="Total serum proteins in g/L."
+    )
+
+
+class ThyroidForm(forms.Form):
+    age = forms.FloatField(
+        label="Age (Years)",
+        min_value=10,
+        max_value=100,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 38"}),
+        help_text="Patient age in years."
+    )
+    gender = forms.TypedChoiceField(
+        label="Gender",
+        choices=[(0, "Female"), (1, "Male")],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Patient gender."
+    )
+    smoking = forms.TypedChoiceField(
+        label="Current Smoker",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Current tobacco smoking status."
+    )
+    hx_smoking = forms.TypedChoiceField(
+        label="History of Smoking",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Past history of regular smoking."
+    )
+    hx_radiotherapy = forms.TypedChoiceField(
+        label="History of Head/Neck Radiotherapy",
+        choices=BINARY_YES_NO,
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Prior exposure to therapeutic radiation."
+    )
+    thyroid_function = forms.TypedChoiceField(
+        label="Thyroid Hormone Function Status",
+        choices=[
+            (0, "Euthyroid (Normal)"),
+            (1, "Clinical Hyperthyroidism"),
+            (2, "Clinical Hypothyroidism"),
+            (3, "Subclinical Hyperthyroidism"),
+            (4, "Subclinical Hypothyroidism"),
+        ],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Baseline TSH/T3/T4 functional classification."
+    )
+    physical_exam = forms.TypedChoiceField(
+        label="Neck Physical Examination",
+        choices=[
+            (0, "Normal"),
+            (1, "Single Nodular Goiter (Left)"),
+            (2, "Single Nodular Goiter (Right)"),
+            (3, "Multinodular Goiter"),
+            (4, "Diffuse Goiter"),
+        ],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Clinical thyroid palpation finding."
+    )
+    adenopathy = forms.TypedChoiceField(
+        label="Cervical Lymphadenopathy",
+        choices=[
+            (0, "None"),
+            (1, "Right Cervical"),
+            (2, "Left Cervical"),
+            (3, "Bilateral"),
+            (4, "Posterior"),
+            (5, "Extensive"),
+        ],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Palpable or ultrasound-detected lymph node involvement."
+    )
+    pathology = forms.TypedChoiceField(
+        label="Thyroid Nodule Pathology",
+        choices=[
+            (0, "Micropapillary"),
+            (1, "Papillary"),
+            (2, "Follicular"),
+            (3, "Hurthle Cell"),
+        ],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Histological subtype from biopsy/FNA."
+    )
+    focality = forms.TypedChoiceField(
+        label="Tumor Focality",
+        choices=[(0, "Uni-Focal"), (1, "Multi-Focal")],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Single vs multiple distinct foci in the thyroid gland."
+    )
+    risk = forms.TypedChoiceField(
+        label="ATA Initial Risk Stratification",
+        choices=[(0, "Low"), (1, "Intermediate"), (2, "High")],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="Baseline clinical risk classification."
+    )
+    stage = forms.TypedChoiceField(
+        label="Clinical Stage",
+        choices=[(0, "Stage I"), (1, "Stage II"), (2, "Stage III"), (3, "Stage IVA"), (4, "Stage IVB")],
+        coerce=int,
+        widget=forms.Select(attrs={"class": "form-select"}),
+        help_text="TNM staging group."
+    )
+

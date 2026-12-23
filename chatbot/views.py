@@ -36,10 +36,10 @@ def get_rule_based_response(text):
     if any(k in clean for k in ["what is medipredict", "about this", "purpose", "who are you", "what can you do"]):
         return (
             "MediPredict is an intelligent health-awareness web platform designed to assist individuals in "
-            "understanding preliminary clinical risk factors across 7 health modules: Heart Disease, Diabetes, "
-            "Liver Disease, Chronic Kidney Disease (CKD), Breast Cancer (WDBC), Parkinson's Disease, and Maternal Health Risk. "
-            "Using machine learning models trained on benchmark clinical datasets, it calculates statistical risk "
-            "probabilities, explains laboratory parameters, and guides you to verified hospitals across Indian states."
+            "understanding preliminary clinical risk factors across 10 health modules: Heart Disease, Diabetes, "
+            "Liver Disease, Chronic Kidney Disease (CKD), Breast Cancer (WDBC), Parkinson's Disease, Maternal Health Risk, "
+            "Heart Failure Risk, Hepatitis C & Fibrosis, and Thyroid Risk Assessment. "
+            "It calculates statistical risk probabilities, charts longitudinal trends, exports PDF summaries, and guides you to 46 verified hospitals across Indian states."
             + DISCLAIMER_SUFFIX
         )
 
@@ -47,11 +47,10 @@ def get_rule_based_response(text):
     if any(k in clean for k in ["how to use", "how do i use", "how does it work", "how to predict"]):
         return (
             "To use MediPredict:\n"
-            "1. Navigate to your Dashboard or select one of our 7 disease modules (Heart, Diabetes, Liver, Kidney, Breast Cancer, Parkinson's, or Maternal Health Risk).\n"
-            "2. Fill in the biometric or lab parameters (or click 'Load Sample Data' to test).\n"
+            "1. Navigate to your Dashboard or select one of our 10 disease modules.\n"
+            "2. Fill in the biometric or lab parameters (or click 'Normal Sample' / 'At-Risk Sample' to test).\n"
             "3. Click 'Generate Prediction' to compute a preliminary statistical risk evaluation.\n"
-            "4. Review the educational guidance, parameter breakdowns, and recommended tests to discuss with your doctor.\n"
-            "5. Access previous assessments anytime via the 'Prediction History' page."
+            "4. Download a printable PDF Assessment Report or track your longitudinal risk trend chart on your Dashboard."
             + DISCLAIMER_SUFFIX
         )
 
@@ -162,7 +161,8 @@ def get_rule_based_response(text):
         "• Chronic Kidney Disease (Creatinine, Urea, Hemoglobin)\n"
         "• Breast Cancer FNA cytology & Parkinson's vocal acoustic features\n"
         "• Maternal Health Risk during pregnancy\n"
-        "• How to use our 7 machine-learning prediction modules\n"
+        "• Heart Failure (Ejection Fraction, CPK), Hepatitis C & Thyroid Risk\n"
+        "• How to use our 10 machine-learning prediction modules & PDF reports\n"
         "• Finding verified hospitals across Indian states\n\n"
         "Please ask about any of these topics, or consult your primary care physician for clinical questions."
         + DISCLAIMER_SUFFIX

@@ -1,3 +1,4 @@
+import json
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
@@ -69,6 +70,25 @@ def dashboard(request):
     breast_cancer_count = user_predictions.filter(disease="breast_cancer").count()
     parkinsons_count = user_predictions.filter(disease="parkinsons").count()
     maternal_count = user_predictions.filter(disease="maternal").count()
+    heart_failure_count = user_predictions.filter(disease="heart_failure").count()
+    hepatitis_count = user_predictions.filter(disease="hepatitis").count()
+    thyroid_count = user_predictions.filter(disease="thyroid").count()
+
+    low_risk_count = user_predictions.filter(risk_level="Low").count()
+    moderate_risk_count = user_predictions.filter(risk_level="Moderate").count()
+    high_risk_count = user_predictions.filter(risk_level="High").count()
+
+    # Chronological trend data for the latest 12 assessments
+    trend_records = list(user_predictions.order_by("-created_at")[:12])[::-1]
+    trend_data = {
+        "labels": [f"{r.get_disease_display()} ({r.created_at.strftime('%d %b')})" for r in trend_records],
+        "scores": [round(float(r.risk_score), 1) for r in trend_records],
+        "levels": [r.risk_level for r in trend_records],
+    }
+    risk_dist_data = {
+        "labels": ["Low Risk", "Moderate Risk", "High Risk"],
+        "counts": [low_risk_count, moderate_risk_count, high_risk_count],
+    }
 
     recent_history = user_predictions.order_by("-created_at")[:6]
     profile, _ = Profile.objects.get_or_create(user=request.user)
@@ -86,6 +106,14 @@ def dashboard(request):
             "breast_cancer_count": breast_cancer_count,
             "parkinsons_count": parkinsons_count,
             "maternal_count": maternal_count,
+            "heart_failure_count": heart_failure_count,
+            "hepatitis_count": hepatitis_count,
+            "thyroid_count": thyroid_count,
+            "low_risk_count": low_risk_count,
+            "moderate_risk_count": moderate_risk_count,
+            "high_risk_count": high_risk_count,
+            "chart_trend_json": json.dumps(trend_data),
+            "chart_risk_dist_json": json.dumps(risk_dist_data),
             "recent_history": recent_history,
         }
     )

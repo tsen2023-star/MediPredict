@@ -117,9 +117,14 @@
               {% endif %}
 
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-2">
-                <a href="{% url 'prediction_detail' result.record.id %}" class="btn btn-outline-primary btn-sm">
-                  <i class="bi bi-eye me-1"></i> View Saved Record #{{ result.record.id }}
-                </a>
+                <div class="d-flex gap-2 flex-wrap">
+                  <a href="{% url 'prediction_detail' result.record.id %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-eye me-1"></i> View Saved Record #{{ result.record.id }}
+                  </a>
+                  <a href="{% url 'prediction_report' result.record.id %}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
+                  </a>
+                </div>
                 <a href="{% url 'prediction_history' %}" class="btn btn-secondary btn-sm">
                   <i class="bi bi-clock-history me-1"></i> Full Prediction History
                 </a>

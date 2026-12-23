@@ -147,6 +147,88 @@
           <small class="text-muted">Obstetric checks</small>
         </div>
       </div>
+
+      <div class="col-6 col-md-4 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Heart Failure</span>
+            <div class="bg-danger-subtle text-danger p-2 rounded-3"><i class="bi bi-heart-half fs-6"></i></div>
+          </div>
+          <h3 class="fw-extrabold text-danger mb-0">{{ heart_failure_count }}</h3>
+          <small class="text-muted">Cardiac clinical checks</small>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Hepatitis C</span>
+            <div class="bg-warning-subtle text-dark p-2 rounded-3"><i class="bi bi-virus fs-6"></i></div>
+          </div>
+          <h3 class="fw-extrabold text-dark mb-0">{{ hepatitis_count }}</h3>
+          <small class="text-muted">Virology &amp; fibrosis checks</small>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Thyroid Risk</span>
+            <div class="bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-clipboard2-heart fs-6"></i></div>
+          </div>
+          <h3 class="fw-extrabold text-primary mb-0">{{ thyroid_count }}</h3>
+          <small class="text-muted">Endocrine checks</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk Analytics Charts Strip -->
+    <div class="row g-4 mb-5">
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4 p-4 h-100 bg-white">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Risk Score Trend Over Time</h5>
+              <small class="text-muted">Chronological risk scores across your saved assessments</small>
+            </div>
+            <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill">{{ total_predictions }} Total Records</span>
+          </div>
+          {% if total_predictions > 0 %}
+            <div style="height: 250px; position: relative;">
+              <canvas id="riskTrendChart"></canvas>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-bar-chart-line fs-1 d-block mb-2 opacity-50"></i>
+              <p class="mb-0 small">Run your first disease risk assessment below to visualize longitudinal risk trends.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 p-4 h-100 bg-white">
+          <div class="mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-success me-2"></i>Risk Category Breakdown</h5>
+            <small class="text-muted">Distribution across Low, Moderate &amp; High</small>
+          </div>
+          {% if total_predictions > 0 %}
+            <div style="height: 200px; position: relative;">
+              <canvas id="riskDistChart"></canvas>
+            </div>
+            <div class="d-flex justify-content-around text-center mt-3 pt-2 border-top small">
+              <div><span class="badge bg-success mb-1">Low</span><div class="fw-bold">{{ low_risk_count }}</div></div>
+              <div><span class="badge bg-warning text-dark mb-1">Moderate</span><div class="fw-bold">{{ moderate_risk_count }}</div></div>
+              <div><span class="badge bg-danger mb-1">High</span><div class="fw-bold">{{ high_risk_count }}</div></div>
+            </div>
+          {% else %}
+            <div class="text-center py-5 text-muted">
+              <i class="bi bi-pie-chart fs-1 d-block mb-2 opacity-50"></i>
+              <p class="mb-0 small">No risk distribution data recorded yet.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
     </div>
 
     <!-- Available Prediction Modules -->
@@ -276,29 +358,78 @@
         </div>
 
         <!-- Maternal Health Risk Card -->
-        <div class="col-md-12 col-lg-12">
+        <div class="col-md-6 col-lg-6">
           <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4 border-success">
-            <div class="row align-items-center g-3">
-              <div class="col-md-8">
-                <div class="d-flex align-items-center gap-3 mb-2">
-                  <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
-                    <i class="bi bi-person-hearts fs-5"></i>
-                  </div>
-                  <div>
-                    <h4 class="fw-bold mb-0">Maternal Health Risk</h4>
-                    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mt-1">6 Vital Parameters</span>
-                  </div>
-                </div>
-                <p class="text-muted small mb-0">
-                  Evaluates pregnancy-specific clinical markers including maternal age, systolic &amp; diastolic blood pressure, blood glucose, body temperature, and heart rate.
-                </p>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-person-hearts fs-5"></i>
               </div>
-              <div class="col-md-4 text-md-end">
-                <a href="{% url 'predict_maternal' %}" class="btn btn-outline-success w-100">
-                  Start Maternal Assessment <i class="bi bi-arrow-right ms-1"></i>
-                </a>
-              </div>
+              <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill">6 Vital Parameters</span>
             </div>
+            <h4 class="fw-bold mb-2">Maternal Health Risk</h4>
+            <p class="text-muted small mb-4">
+              Evaluates pregnancy-specific clinical markers including maternal age, systolic &amp; diastolic blood pressure, blood glucose, body temperature, and heart rate.
+            </p>
+            <a href="{% url 'predict_maternal' %}" class="btn btn-outline-success w-100 mt-auto">
+              Start Maternal Assessment <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Heart Failure Risk Card -->
+        <div class="col-md-6 col-lg-6">
+          <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4 border-danger">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-heart-half fs-5"></i>
+              </div>
+              <span class="badge bg-danger-subtle text-danger px-3 py-1 rounded-pill">11 Clinical Markers</span>
+            </div>
+            <h4 class="fw-bold mb-2">Heart Failure Risk</h4>
+            <p class="text-muted small mb-4">
+              Assesses ejection fraction, CPK enzyme, platelets, serum creatinine, serum sodium, anaemia, and hypertension indicators.
+            </p>
+            <a href="{% url 'predict_heart_failure' %}" class="btn btn-outline-danger w-100 mt-auto">
+              Start Heart Failure Assessment <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Hepatitis C & Fibrosis Card -->
+        <div class="col-md-6 col-lg-6">
+          <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4 border-warning">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="bg-warning text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-virus fs-5"></i>
+              </div>
+              <span class="badge bg-warning-subtle text-dark px-3 py-1 rounded-pill">12 Biomarkers</span>
+            </div>
+            <h4 class="fw-bold mb-2">Hepatitis C &amp; Fibrosis</h4>
+            <p class="text-muted small mb-4">
+              Analyzes serum albumin, ALP, ALT, AST, bilirubin, cholinesterase, cholesterol, creatinine, GGT, and total protein.
+            </p>
+            <a href="{% url 'predict_hepatitis' %}" class="btn btn-outline-warning text-dark w-100 mt-auto">
+              Start Hepatitis C Assessment <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Thyroid Risk Assessment Card -->
+        <div class="col-md-6 col-lg-6">
+          <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4 border-primary">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                <i class="bi bi-clipboard2-heart fs-5"></i>
+              </div>
+              <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill">12 Clinical Features</span>
+            </div>
+            <h4 class="fw-bold mb-2">Thyroid Risk Assessment</h4>
+            <p class="text-muted small mb-4">
+              Evaluates thyroid hormone function, goiter exam findings, lymphadenopathy, nodule pathology, focality, and staging.
+            </p>
+            <a href="{% url 'predict_thyroid' %}" class="btn btn-outline-primary w-100 mt-auto">
+              Start Thyroid Assessment <i class="bi bi-arrow-right ms-1"></i>
+            </a>
           </div>
         </div>
       </div>
@@ -352,6 +483,12 @@
                       <span class="badge" style="background-color: #ede9fe; color: #6f42c1;"><i class="bi bi-soundwave me-1"></i> Parkinson's Disease</span>
                     {% elif item.disease == 'maternal' %}
                       <span class="badge bg-success-subtle text-success"><i class="bi bi-person-hearts me-1"></i> Maternal Health Risk</span>
+                    {% elif item.disease == 'heart_failure' %}
+                      <span class="badge bg-danger-subtle text-danger"><i class="bi bi-heart-half me-1"></i> Heart Failure Risk</span>
+                    {% elif item.disease == 'hepatitis' %}
+                      <span class="badge bg-warning-subtle text-dark"><i class="bi bi-virus me-1"></i> Hepatitis C &amp; Fibrosis</span>
+                    {% elif item.disease == 'thyroid' %}
+                      <span class="badge bg-primary-subtle text-primary"><i class="bi bi-clipboard2-heart me-1"></i> Thyroid Risk</span>
                     {% else %}
                       <span class="badge bg-secondary-subtle text-secondary">{{ item.get_disease_display }}</span>
                     {% endif %}
@@ -370,9 +507,14 @@
                   </td>
                   <td class="text-secondary small">{{ item.model_used|default:"Random Forest" }}</td>
                   <td class="text-end pe-4">
-                    <a href="{% url 'prediction_detail' item.id %}" class="btn btn-sm btn-outline-primary">
-                      <i class="bi bi-eye me-1"></i> View
-                    </a>
+                    <div class="btn-group btn-group-sm">
+                      <a href="{% url 'prediction_detail' item.id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-eye me-1"></i> View
+                      </a>
+                      <a href="{% url 'prediction_report' item.id %}" class="btn btn-outline-secondary" title="Download PDF Report">
+                        <i class="bi bi-file-earmark-pdf"></i>
+                      </a>
+                    </div>
                   </td>
                 </tr>
               {% endfor %}
@@ -449,4 +591,71 @@
 
   </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+{% if total_predictions > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const trendData = {{ chart_trend_json|safe }};
+  const distData = {{ chart_risk_dist_json|safe }};
+
+  const trendCtx = document.getElementById("riskTrendChart");
+  if (trendCtx && trendData.labels.length > 0) {
+    new Chart(trendCtx, {
+      type: "line",
+      data: {
+        labels: trendData.labels,
+        datasets: [{
+          label: "Estimated Risk Score (%)",
+          data: trendData.scores,
+          borderColor: "#0878d1",
+          backgroundColor: "rgba(8, 120, 209, 0.12)",
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: trendData.levels.map(l =>
+            l === "High" ? "#dc3545" : (l === "Moderate" ? "#ffc107" : "#198754")
+          )
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { min: 0, max: 100, ticks: { callback: v => v + "%" } },
+          x: { ticks: { maxRotation: 25, minRotation: 0, font: { size: 11 } } }
+        }
+      }
+    });
+  }
+
+  const distCtx = document.getElementById("riskDistChart");
+  if (distCtx) {
+    new Chart(distCtx, {
+      type: "doughnut",
+      data: {
+        labels: distData.labels,
+        datasets: [{
+          data: distData.counts,
+          backgroundColor: ["#198754", "#ffc107", "#dc3545"],
+          borderWidth: 2,
+          borderColor: "#ffffff"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "65%",
+        plugins: { legend: { display: false } }
+      }
+    });
+  }
+});
+</script>
+{% endif %}
 {% endblock %}

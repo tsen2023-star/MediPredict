@@ -38,6 +38,9 @@ FILES = {
     "breast_cancer": ("breast_cancer.csv", "target"),
     "parkinsons": ("parkinsons.csv", "status"),
     "maternal": ("maternal.csv", "RiskLevel"),
+    "heart_failure": ("heart_failure.csv", "DEATH_EVENT"),
+    "hepatitis": ("hepatitis.csv", "Category"),
+    "thyroid": ("thyroid.csv", "Recurred"),
 }
 
 ALIASES = {
@@ -96,7 +99,26 @@ ALIASES = {
     "maternal": {
         "age": "age", "systolicbp": "systolic_bp", "diastolicbp": "diastolic_bp",
         "bs": "bs", "bodytemp": "body_temp", "heartrate": "heart_rate"
-    }
+    },
+    "heart_failure": {
+        "age": "age", "anaemia": "anaemia", "creatininephosphokinase": "creatinine_phosphokinase",
+        "diabetes": "diabetes", "ejectionfraction": "ejection_fraction",
+        "highbloodpressure": "high_blood_pressure", "platelets": "platelets",
+        "serumcreatinine": "serum_creatinine", "serumsodium": "serum_sodium",
+        "sex": "sex", "smoking": "smoking"
+    },
+    "hepatitis": {
+        "age": "age", "sex": "sex", "alb": "alb", "alp": "alp", "alt": "alt",
+        "ast": "ast", "bil": "bil", "che": "che", "chol": "chol",
+        "crea": "crea", "ggt": "ggt", "prot": "prot"
+    },
+    "thyroid": {
+        "age": "age", "gender": "gender", "smoking": "smoking",
+        "hxsmoking": "hx_smoking", "hxradiothreapy": "hx_radiotherapy", "hxradiotherapy": "hx_radiotherapy",
+        "thyroidfunction": "thyroid_function", "physicalexamination": "physical_exam",
+        "adenopathy": "adenopathy", "pathology": "pathology",
+        "focality": "focality", "risk": "risk", "stage": "stage"
+    },
 }
 
 def canonical(name):
@@ -114,6 +136,8 @@ def load_data(disease, filename, target):
     y = df.pop(target_col)
     if disease == "maternal":
         y = y.astype(str).str.lower().apply(lambda v: 1 if "high" in v else 0)
+    elif disease == "hepatitis":
+        y = y.astype(str).apply(lambda v: 0 if v.startswith("0") else 1)
     else:
         y = y.replace({1: 1, 2: 0, "1": 1, "2": 0, "yes": 1, "no": 0, "Yes": 1, "No": 0,
                        "Male": 1, "Female": 0, "Liver": 1, "No Liver": 0})
@@ -127,10 +151,27 @@ def load_data(disease, filename, target):
         if key in aliases:
             rename[col] = aliases[key]
     X = X.rename(columns=rename)
+    if disease == "thyroid":
+        thyroid_maps = {
+            "gender": {"F": 0, "M": 1},
+            "smoking": {"No": 0, "Yes": 1},
+            "hx_smoking": {"No": 0, "Yes": 1},
+            "hx_radiotherapy": {"No": 0, "Yes": 1},
+            "thyroid_function": {"Euthyroid": 0, "Clinical Hyperthyroidism": 1, "Clinical Hypothyroidism": 2, "Subclinical Hyperthyroidism": 3, "Subclinical Hypothyroidism": 4},
+            "physical_exam": {"Normal": 0, "Single nodular goiter-left": 1, "Single nodular goiter-right": 2, "Multinodular goiter": 3, "Diffuse goiter": 4},
+            "adenopathy": {"No": 0, "Right": 1, "Left": 2, "Bilateral": 3, "Posterior": 4, "Extensive": 5},
+            "pathology": {"Micropapillary": 0, "Papillary": 1, "Follicular": 2, "Hurthel cell": 3},
+            "focality": {"Uni-Focal": 0, "Multi-Focal": 1},
+            "risk": {"Low": 0, "Intermediate": 1, "High": 2},
+            "stage": {"I": 0, "II": 1, "III": 2, "IVA": 3, "IVB": 4},
+        }
+        for c, mapping in thyroid_maps.items():
+            if c in X.columns:
+                X[c] = X[c].map(mapping)
     # Convert gender/sex labels into the numeric form expected by the forms.
     for col in X.columns:
         if X[col].dtype == object or str(X[col].dtype).startswith("str"):
-            X[col] = X[col].replace({"Male": 1, "Female": 0, "male": 1, "female": 0})
+            X[col] = X[col].replace({"Male": 1, "Female": 0, "male": 1, "female": 0, "m": 1, "f": 0, "M": 1, "F": 0})
     X = X.apply(pd.to_numeric, errors="coerce")
     expected = {
         "heart": ["age","sex","cp","trestbps","chol","fbs","restecg","thalach","exang","oldpeak","slope","ca","thal"],
@@ -140,6 +181,9 @@ def load_data(disease, filename, target):
         "breast_cancer": ["radius_mean", "texture_mean", "perimeter_mean", "area_mean", "smoothness_mean", "compactness_mean", "concavity_mean", "concave_points_mean", "symmetry_mean", "fractal_dimension_mean"],
         "parkinsons": ["fo", "fhi", "flo", "jitter_percent", "shimmer", "nhr", "hnr", "rpde", "dfa", "ppe"],
         "maternal": ["age", "systolic_bp", "diastolic_bp", "bs", "body_temp", "heart_rate"],
+        "heart_failure": ["age", "anaemia", "creatinine_phosphokinase", "diabetes", "ejection_fraction", "high_blood_pressure", "platelets", "serum_creatinine", "serum_sodium", "sex", "smoking"],
+        "hepatitis": ["age", "sex", "alb", "alp", "alt", "ast", "bil", "che", "chol", "crea", "ggt", "prot"],
+        "thyroid": ["age", "gender", "smoking", "hx_smoking", "hx_radiotherapy", "thyroid_function", "physical_exam", "adenopathy", "pathology", "focality", "risk", "stage"],
     }[disease]
     missing = [c for c in expected if c not in X.columns]
     if missing:

@@ -159,6 +159,69 @@ class PredictionTests(TestCase):
         record = PredictionRecord.objects.get(user=self.user1, disease="maternal")
         self.assertIn(record.risk_level, ["Low", "Moderate", "High"])
 
+    def test_heart_failure_prediction_evaluation(self):
+        self.client.login(username="patient1", password="Password123!")
+        payload = {
+            "age": 72, "sex": 1, "anaemia": 1, "creatinine_phosphokinase": 780,
+            "diabetes": 1, "ejection_fraction": 20, "high_blood_pressure": 1,
+            "platelets": 195000, "serum_creatinine": 2.7, "serum_sodium": 129, "smoking": 1,
+        }
+        resp = self.client.post(reverse("predict_heart_failure"), payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Prediction Outcome")
+        self.assertTrue(PredictionRecord.objects.filter(user=self.user1, disease="heart_failure").exists())
+
+    def test_hepatitis_prediction_evaluation(self):
+        self.client.login(username="patient1", password="Password123!")
+        payload = {
+            "age": 56, "sex": 1, "alb": 29.0, "alp": 145.0, "alt": 115.0,
+            "ast": 140.0, "bil": 48.0, "che": 3.2, "chol": 3.6,
+            "crea": 115.0, "ggt": 210.0, "prot": 61.0,
+        }
+        resp = self.client.post(reverse("predict_hepatitis"), payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Prediction Outcome")
+        self.assertTrue(PredictionRecord.objects.filter(user=self.user1, disease="hepatitis").exists())
+
+    def test_thyroid_prediction_evaluation(self):
+        self.client.login(username="patient1", password="Password123!")
+        payload = {
+            "age": 58, "gender": 1, "smoking": 1, "hx_smoking": 1,
+            "hx_radiotherapy": 0, "thyroid_function": 1, "physical_exam": 3,
+            "adenopathy": 3, "pathology": 2, "focality": 1, "risk": 2, "stage": 3,
+        }
+        resp = self.client.post(reverse("predict_thyroid"), payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Prediction Outcome")
+        self.assertTrue(PredictionRecord.objects.filter(user=self.user1, disease="thyroid").exists())
+
+    def test_prediction_pdf_report_download_and_auth(self):
+        record1 = PredictionRecord.objects.create(
+            user=self.user1,
+            disease="heart_failure",
+            input_data={"age": 72, "ejection_fraction": 20},
+            risk_score=82.0,
+            risk_level="High",
+            model_used="Random Forest",
+        )
+        # Owner can download valid PDF
+        self.client.login(username="patient1", password="Password123!")
+        resp = self.client.get(reverse("prediction_report", args=[record1.id]))
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(resp["Content-Type"], "application/pdf")
+        self.assertTrue(resp.content.startswith(b"%PDF-1.4"))
+
+        # Other user cannot download
+        self.client.login(username="patient2", password="Password123!")
+        resp_unauth = self.client.get(reverse("prediction_report", args=[record1.id]))
+        self.assertEqual(resp_unauth.status_code, 403)
+
+        # Dashboard renders Chart.js trend data for owner
+        self.client.login(username="patient1", password="Password123!")
+        dash = self.client.get(reverse("dashboard"))
+        self.assertEqual(dash.status_code, 200)
+        self.assertContains(dash, "riskTrendChart")
+
     def test_prediction_detail_authorization_protection(self):
         record1 = PredictionRecord.objects.create(
             user=self.user1,

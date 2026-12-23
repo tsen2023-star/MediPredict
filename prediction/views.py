@@ -6,12 +6,16 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponseForbidden
+from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
-from .forms import HeartForm, LiverForm, DiabetesForm, KidneyForm, BreastCancerForm, ParkinsonsForm, MaternalForm
+from .forms import (
+    HeartForm, LiverForm, DiabetesForm, KidneyForm, BreastCancerForm,
+    ParkinsonsForm, MaternalForm, HeartFailureForm, HepatitisForm, ThyroidForm,
+)
 from .models import PredictionRecord
+from .report_pdf import build_prediction_pdf
 
 MODEL_DIR = Path(settings.BASE_DIR) / "prediction" / "ml"
 
@@ -71,6 +75,30 @@ CONFIG = {
         "icon": "bi-person-hearts",
         "badge": "Obstetric",
         "description": "Evaluate gestational blood pressure, blood glucose, and vital markers during pregnancy."
+    },
+    "heart_failure": {
+        "form": HeartFailureForm,
+        "file": "heart_failure_model.pkl",
+        "title": "Heart Failure Risk",
+        "icon": "bi-heart-half",
+        "badge": "Cardiac Clinical",
+        "description": "Assess ejection fraction, CPK, serum creatinine, sodium, and comorbidities."
+    },
+    "hepatitis": {
+        "form": HepatitisForm,
+        "file": "hepatitis_model.pkl",
+        "title": "Hepatitis C & Fibrosis",
+        "icon": "bi-virus",
+        "badge": "Hepatic Virology",
+        "description": "Evaluate albumin, ALT, AST, GGT, bilirubin, and cholinesterase biomarkers."
+    },
+    "thyroid": {
+        "form": ThyroidForm,
+        "file": "thyroid_model.pkl",
+        "title": "Thyroid Risk Assessment",
+        "icon": "bi-clipboard2-heart",
+        "badge": "Endocrine",
+        "description": "Analyze thyroid hormone status, nodule pathology, physical exam, and risk indicators."
     },
 }
 
@@ -151,6 +179,40 @@ SAMPLE_DATA = {
         },
         "risk": {
             "age": 35, "systolic_bp": 145, "diastolic_bp": 95, "bs": 13.5, "body_temp": 101.0, "heart_rate": 86
+        }
+    },
+    "heart_failure": {
+        "normal": {
+            "age": 52, "sex": 1, "anaemia": 0, "creatinine_phosphokinase": 135, "diabetes": 0,
+            "ejection_fraction": 55, "high_blood_pressure": 0, "platelets": 265000,
+            "serum_creatinine": 0.9, "serum_sodium": 139, "smoking": 0
+        },
+        "risk": {
+            "age": 72, "sex": 1, "anaemia": 1, "creatinine_phosphokinase": 780, "diabetes": 1,
+            "ejection_fraction": 20, "high_blood_pressure": 1, "platelets": 195000,
+            "serum_creatinine": 2.7, "serum_sodium": 129, "smoking": 1
+        }
+    },
+    "hepatitis": {
+        "normal": {
+            "age": 36, "sex": 1, "alb": 43.0, "alp": 62.0, "alt": 21.0, "ast": 24.0,
+            "bil": 8.5, "che": 8.4, "chol": 4.9, "crea": 78.0, "ggt": 22.0, "prot": 72.0
+        },
+        "risk": {
+            "age": 56, "sex": 1, "alb": 29.0, "alp": 145.0, "alt": 115.0, "ast": 140.0,
+            "bil": 48.0, "che": 3.2, "chol": 3.6, "crea": 115.0, "ggt": 210.0, "prot": 61.0
+        }
+    },
+    "thyroid": {
+        "normal": {
+            "age": 34, "gender": 0, "smoking": 0, "hx_smoking": 0, "hx_radiotherapy": 0,
+            "thyroid_function": 0, "physical_exam": 1, "adenopathy": 0, "pathology": 0,
+            "focality": 0, "risk": 0, "stage": 0
+        },
+        "risk": {
+            "age": 58, "gender": 1, "smoking": 1, "hx_smoking": 1, "hx_radiotherapy": 0,
+            "thyroid_function": 1, "physical_exam": 3, "adenopathy": 3, "pathology": 2,
+            "focality": 1, "risk": 2, "stage": 3
         }
     }
 }
@@ -368,6 +430,92 @@ HEALTH_GUIDANCE = {
             "lifestyle": "Enjoy gentle prenatal walking, eat nutrient-dense meals, and maintain restful sleep.",
             "status_color": "success"
         }
+    },
+    "heart_failure": {
+        "High": {
+            "summary": "Submitted cardiac indicators (such as reduced ejection fraction, elevated serum creatinine, or hyponatremia) reflect elevated clinical heart failure risk.",
+            "recommendations": [
+                "Consult a heart failure cardiologist promptly for guideline-directed evaluation.",
+                "Discuss repeat Echocardiography (LVEF), BNP / NT-proBNP blood test, and renal electrolyte panel.",
+                "Track daily body weight, fluid balance, and resting blood pressure closely."
+            ],
+            "lifestyle": "Follow physician-prescribed fluid and sodium limits, take cardiac medications reliably, and monitor for ankle swelling or shortness of breath.",
+            "status_color": "danger"
+        },
+        "Moderate": {
+            "summary": "Some clinical heart failure parameters (such as CPK, blood pressure, or kidney creatinine) are borderline.",
+            "recommendations": [
+                "Review these biomarkers with your primary cardiologist or general physician.",
+                "Confirm blood pressure control, glycemic balance, and periodic kidney function checks."
+            ],
+            "lifestyle": "Maintain strict tobacco cessation, gentle physician-approved activity, and balanced low-sodium meals.",
+            "status_color": "warning"
+        },
+        "Low": {
+            "summary": "Submitted ejection fraction and serum electrolyte indicators are aligned with lower clinical heart failure risk.",
+            "recommendations": [
+                "Continue routine cardiovascular checkups and monitor blood pressure periodically."
+            ],
+            "lifestyle": "Maintain regular physical activity, avoid smoking, and follow a heart-healthy diet.",
+            "status_color": "success"
+        }
+    },
+    "hepatitis": {
+        "High": {
+            "summary": "Enzyme ratios (AST, ALT, GGT), bilirubin, or lowered albumin/cholinesterase align with elevated hepatitis C or hepatic fibrosis risk.",
+            "recommendations": [
+                "Consult a hepatologist or gastroenterologist for confirmatory Anti-HCV antibody and HCV RNA viral load testing.",
+                "Discuss FibroScan (transient elastography) or abdominal ultrasound to evaluate liver stiffness.",
+                "Avoid alcohol and unprescribed hepatotoxic drugs completely."
+            ],
+            "lifestyle": "Maintain complete alcohol abstinence, stay hydrated, and consult your specialist regarding safe nutrition and Hepatitis A/B vaccination.",
+            "status_color": "danger"
+        },
+        "Moderate": {
+            "summary": "Selected liver enzymes or cholinesterase levels fall in a borderline range requiring clinical correlation.",
+            "recommendations": [
+                "Schedule a repeat Liver Function Test (LFT) panel with your physician.",
+                "Discuss viral hepatitis screening if you have risk factors or persistent enzyme changes."
+            ],
+            "lifestyle": "Limit processed foods and sugars, avoid alcohol, and maintain healthy metabolic weight.",
+            "status_color": "warning"
+        },
+        "Low": {
+            "summary": "Serum enzymes, bilirubin, albumin, and protein markers resemble healthy blood-donor baseline ranges.",
+            "recommendations": [
+                "Continue routine annual preventive blood screening as advised by your doctor."
+            ],
+            "lifestyle": "Sustain balanced nutrition, moderate hydration, and safe medication practices.",
+            "status_color": "success"
+        }
+    },
+    "thyroid": {
+        "High": {
+            "summary": "Thyroid clinical stage, nodal involvement, or pathology indicators reflect an elevated risk profile requiring specialist follow-up.",
+            "recommendations": [
+                "Consult an endocrinologist and endocrine surgical oncologist promptly.",
+                "Discuss serum Thyroglobulin (Tg), anti-Tg antibodies, TSH suppression targets, and high-resolution neck ultrasound.",
+                "Ensure adherence to scheduled surveillance imaging and specialist monitoring."
+            ],
+            "lifestyle": "Take prescribed levothyroxine consistently on an empty stomach, avoid smoking, and attend all scheduled endocrine reviews.",
+            "status_color": "danger"
+        },
+        "Moderate": {
+            "summary": "Certain clinical thyroid or nodule attributes show intermediate features worth active monitoring.",
+            "recommendations": [
+                "Discuss periodic TSH/free T4 blood tests and neck ultrasound surveillance with your endocrinologist."
+            ],
+            "lifestyle": "Avoid tobacco, maintain balanced iodine intake without excess supplementation, and track energy or weight shifts.",
+            "status_color": "warning"
+        },
+        "Low": {
+            "summary": "Submitted thyroid clinical indicators align with a low baseline recurrence or risk profile.",
+            "recommendations": [
+                "Continue routine endocrine follow-up visits and annual thyroid function panels."
+            ],
+            "lifestyle": "Maintain healthy sleep, balanced nutrition, and routine preventive checkups.",
+            "status_color": "success"
+        }
     }
 }
 
@@ -541,6 +689,21 @@ def maternal(request):
 
 
 @login_required
+def heart_failure(request):
+    return predict(request, "heart_failure")
+
+
+@login_required
+def hepatitis(request):
+    return predict(request, "hepatitis")
+
+
+@login_required
+def thyroid(request):
+    return predict(request, "thyroid")
+
+
+@login_required
 def history_list(request):
     """Full prediction history list with pagination and disease filter."""
     disease_filter = request.GET.get("disease", "").strip()
@@ -587,6 +750,23 @@ def prediction_detail(request, pk):
             "guidance": guidance,
         }
     )
+
+
+@login_required
+def prediction_report(request, pk):
+    """Generate and download a formatted PDF educational assessment report."""
+    record = get_object_or_404(PredictionRecord, pk=pk)
+
+    if record.user != request.user and not request.user.is_staff:
+        return HttpResponseForbidden("You do not have permission to download this prediction report.")
+
+    cfg = CONFIG.get(record.disease, {})
+    guidance = HEALTH_GUIDANCE.get(record.disease, {}).get(record.risk_level, {})
+    pdf_bytes = build_prediction_pdf(record, cfg, guidance)
+
+    response = HttpResponse(pdf_bytes, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="MediPredict_Report_{record.id}_{record.disease}.pdf"'
+    return response
 
 
 @login_required

@@ -10,6 +10,9 @@ class PredictionRecord(models.Model):
         ("breast_cancer", "Breast Cancer (Diagnostic)"),
         ("parkinsons", "Parkinson's Disease"),
         ("maternal", "Maternal Health Risk"),
+        ("heart_failure", "Heart Failure Risk"),
+        ("hepatitis", "Hepatitis C & Fibrosis"),
+        ("thyroid", "Thyroid Risk Assessment"),
     ]
     LEVELS = [("Low", "Low"), ("Moderate", "Moderate"), ("High", "High")]
     user = models.ForeignKey(User, on_delete=models.CASCADE)
