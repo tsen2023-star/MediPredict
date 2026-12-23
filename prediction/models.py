@@ -8,10 +8,12 @@ class PredictionRecord(models.Model):
         ("diabetes", "Diabetes"),
         ("kidney", "Kidney Disease"),
         ("breast_cancer", "Breast Cancer (Diagnostic)"),
+        ("parkinsons", "Parkinson's Disease"),
+        ("maternal", "Maternal Health Risk"),
     ]
     LEVELS = [("Low", "Low"), ("Moderate", "Moderate"), ("High", "High")]
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    disease = models.CharField(max_length=20, choices=DISEASES)
+    disease = models.CharField(max_length=30, choices=DISEASES)
     input_data = models.JSONField()
     risk_score = models.FloatField()
     risk_level = models.CharField(max_length=10, choices=LEVELS)

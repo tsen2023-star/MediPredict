@@ -121,6 +121,44 @@ class PredictionTests(TestCase):
         record = PredictionRecord.objects.get(user=self.user1, disease="breast_cancer")
         self.assertIn(record.risk_level, ["Low", "Moderate", "High"])
 
+    def test_parkinsons_prediction_evaluation(self):
+        self.client.login(username="patient1", password="Password123!")
+        payload = {
+            "fo": 119.99,
+            "fhi": 157.30,
+            "flo": 74.99,
+            "jitter_percent": 0.00784,
+            "shimmer": 0.0437,
+            "nhr": 0.0221,
+            "hnr": 21.0,
+            "rpde": 0.41,
+            "dfa": 0.82,
+            "ppe": 0.28,
+        }
+        resp = self.client.post(reverse("predict_parkinsons"), payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Prediction Outcome")
+        self.assertTrue(PredictionRecord.objects.filter(user=self.user1, disease="parkinsons").exists())
+        record = PredictionRecord.objects.get(user=self.user1, disease="parkinsons")
+        self.assertIn(record.risk_level, ["Low", "Moderate", "High"])
+
+    def test_maternal_prediction_evaluation(self):
+        self.client.login(username="patient1", password="Password123!")
+        payload = {
+            "age": 35,
+            "systolic_bp": 145,
+            "diastolic_bp": 95,
+            "bs": 13.5,
+            "body_temp": 101.0,
+            "heart_rate": 86,
+        }
+        resp = self.client.post(reverse("predict_maternal"), payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Prediction Outcome")
+        self.assertTrue(PredictionRecord.objects.filter(user=self.user1, disease="maternal").exists())
+        record = PredictionRecord.objects.get(user=self.user1, disease="maternal")
+        self.assertIn(record.risk_level, ["Low", "Moderate", "High"])
+
     def test_prediction_detail_authorization_protection(self):
         record1 = PredictionRecord.objects.create(
             user=self.user1,

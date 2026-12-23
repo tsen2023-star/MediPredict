@@ -36,10 +36,10 @@ def get_rule_based_response(text):
     if any(k in clean for k in ["what is medipredict", "about this", "purpose", "who are you", "what can you do"]):
         return (
             "MediPredict is an intelligent health-awareness web platform designed to assist individuals in "
-            "understanding preliminary clinical risk factors for Heart Disease, Liver Disease, and Diabetes. "
+            "understanding preliminary clinical risk factors across 7 health modules: Heart Disease, Diabetes, "
+            "Liver Disease, Chronic Kidney Disease (CKD), Breast Cancer (WDBC), Parkinson's Disease, and Maternal Health Risk. "
             "Using machine learning models trained on benchmark clinical datasets, it calculates statistical risk "
-            "probabilities, visualizes health metrics, explains laboratory parameters, and guides you to verified "
-            "healthcare centers."
+            "probabilities, explains laboratory parameters, and guides you to verified hospitals across Indian states."
             + DISCLAIMER_SUFFIX
         )
 
@@ -47,9 +47,9 @@ def get_rule_based_response(text):
     if any(k in clean for k in ["how to use", "how do i use", "how does it work", "how to predict"]):
         return (
             "To use MediPredict:\n"
-            "1. Navigate to your Dashboard or select a disease module (Heart, Diabetes, or Liver).\n"
-            "2. Fill in the biometric parameters from your recent laboratory reports (such as blood pressure, glucose, or cholesterol).\n"
-            "3. Click 'Compute Prediction' to generate a preliminary statistical risk evaluation.\n"
+            "1. Navigate to your Dashboard or select one of our 7 disease modules (Heart, Diabetes, Liver, Kidney, Breast Cancer, Parkinson's, or Maternal Health Risk).\n"
+            "2. Fill in the biometric or lab parameters (or click 'Load Sample Data' to test).\n"
+            "3. Click 'Generate Prediction' to compute a preliminary statistical risk evaluation.\n"
             "4. Review the educational guidance, parameter breakdowns, and recommended tests to discuss with your doctor.\n"
             "5. Access previous assessments anytime via the 'Prediction History' page."
             + DISCLAIMER_SUFFIX
@@ -85,12 +85,52 @@ def get_rule_based_response(text):
             + DISCLAIMER_SUFFIX
         )
 
+    # 6.5 Kidney Disease Information
+    if any(k in clean for k in ["kidney", "renal", "creatinine", "urea", "ckd", "albumin"]):
+        return (
+            "Kidney Health & Renal Awareness:\n"
+            "- Chronic Kidney Disease (CKD) involves gradual loss of kidney filtration efficiency over time.\n"
+            "- Our CKD module assesses Serum Creatinine, Blood Urea, Urinary Albumin, Specific Gravity, Random Glucose, Electrolytes (Sodium/Potassium), and Hemoglobin.\n"
+            "- Kidney wellness tips: Stay adequately hydrated, manage blood pressure and blood sugar strictly, limit excess dietary salt, and avoid chronic unmonitored NSAID painkiller use."
+            + DISCLAIMER_SUFFIX
+        )
+
+    # 6.6 Breast Cancer Information
+    if any(k in clean for k in ["breast", "cancer", "tumor", "biopsy", "mammogram", "wdbc"]):
+        return (
+            "Breast Cancer Diagnostic Awareness:\n"
+            "- Early detection significantly improves breast cancer outcomes.\n"
+            "- Our diagnostic module evaluates 10 fine-needle aspirate (FNA) cytological features (radius, texture, perimeter, area, smoothness, compactness, concavity, concave points, symmetry, and fractal dimension).\n"
+            "- Screening tips: Practice regular breast self-awareness, follow age-appropriate clinical mammogram schedules, and consult an oncologist or radiologist immediately for any suspicious lump."
+            + DISCLAIMER_SUFFIX
+        )
+
+    # 6.7 Parkinson's Disease Information
+    if any(k in clean for k in ["parkinson", "tremor", "jitter", "shimmer", "vocal", "voice", "neuro"]):
+        return (
+            "Parkinson's Disease & Neurological Awareness:\n"
+            "- Parkinson's disease is a progressive nervous system disorder affecting movement and vocal cord muscle control.\n"
+            "- Our Parkinson's module analyzes sustained vowel acoustic measurements (Fo, Fhi, Flo, Jitter, Shimmer, HNR, NHR, RPDE, DFA, and Pitch Period Entropy).\n"
+            "- Neurological care tips: Consult a neurologist if you notice resting tremors, vocal softening, or bradykinesia, and maintain regular aerobic activity and balance exercises."
+            + DISCLAIMER_SUFFIX
+        )
+
+    # 6.8 Maternal Health Risk Information
+    if any(k in clean for k in ["maternal", "pregnancy", "pregnant", "obstetric", "pre-eclampsia", "preeclampsia", "gestational"]):
+        return (
+            "Maternal Health & Prenatal Risk Awareness:\n"
+            "- Monitoring maternal vitals during pregnancy helps detect gestational hypertension, pre-eclampsia, and gestational diabetes early.\n"
+            "- Our Maternal Health Risk module evaluates Maternal Age, Systolic/Diastolic Blood Pressure, Blood Glucose, Body Temperature, and Heart Rate.\n"
+            "- Prenatal tips: Attend every scheduled OB-GYN checkup, take prescribed folic acid/iron supplements, monitor blood pressure regularly, and seek immediate care for severe headaches or swelling."
+            + DISCLAIMER_SUFFIX
+        )
+
     # 7. Hospitals & Healthcare Directory
     if "hospital" in clean or "doctor" in clean or "clinic" in clean or "nearest" in clean or "emergency" in clean:
         return (
             "Healthcare Directory:\n"
-            "MediPredict includes a curated directory of verified multi-specialty hospitals and emergency facilities. "
-            "You can search by facility name, city (e.g. New Delhi, Mumbai, Bengaluru, Chennai, Hyderabad), or specialty (Cardiology, Hepatology, Diabetes). "
+            "MediPredict includes a curated directory of 46 verified premier hospitals across 23 Indian States & Union Territories. "
+            "You can filter by State, City, or search by name/specialty (Cardiology, Nephrology, Oncology, Neurology, etc.). "
             "Direct phone lines and GPS Google Maps directions are available on the 'Hospitals' page in the top menu."
             + DISCLAIMER_SUFFIX
         )
@@ -119,8 +159,11 @@ def get_rule_based_response(text):
         "• Heart disease risk factors and ECG parameters\n"
         "• Diabetes screening, glucose, and BMI\n"
         "• Liver enzyme tests (Bilirubin, SGPT/ALT, SGOT/AST, Albumin)\n"
-        "• How to use our machine-learning prediction modules\n"
-        "• Finding verified hospitals and healthcare directories\n\n"
+        "• Chronic Kidney Disease (Creatinine, Urea, Hemoglobin)\n"
+        "• Breast Cancer FNA cytology & Parkinson's vocal acoustic features\n"
+        "• Maternal Health Risk during pregnancy\n"
+        "• How to use our 7 machine-learning prediction modules\n"
+        "• Finding verified hospitals across Indian states\n\n"
         "Please ask about any of these topics, or consult your primary care physician for clinical questions."
         + DISCLAIMER_SUFFIX
     )

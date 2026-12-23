@@ -10,7 +10,7 @@ from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_POST
 
-from .forms import HeartForm, LiverForm, DiabetesForm, KidneyForm, BreastCancerForm
+from .forms import HeartForm, LiverForm, DiabetesForm, KidneyForm, BreastCancerForm, ParkinsonsForm, MaternalForm
 from .models import PredictionRecord
 
 MODEL_DIR = Path(settings.BASE_DIR) / "prediction" / "ml"
@@ -52,9 +52,25 @@ CONFIG = {
         "form": BreastCancerForm,
         "file": "breast_cancer_model.pkl",
         "title": "Breast Cancer (Diagnostic)",
-        "icon": "bi-activity",
+        "icon": "bi-gender-female",
         "badge": "Oncology",
         "description": "Analyze fine needle aspirate (FNA) cell nucleus characteristics."
+    },
+    "parkinsons": {
+        "form": ParkinsonsForm,
+        "file": "parkinsons_model.pkl",
+        "title": "Parkinson's Disease",
+        "icon": "bi-soundwave",
+        "badge": "Neurological",
+        "description": "Analyze vocal acoustic features for early neurological speech impairment markers."
+    },
+    "maternal": {
+        "form": MaternalForm,
+        "file": "maternal_model.pkl",
+        "title": "Maternal Health Risk",
+        "icon": "bi-person-hearts",
+        "badge": "Obstetric",
+        "description": "Evaluate gestational blood pressure, blood glucose, and vital markers during pregnancy."
     },
 }
 
@@ -115,6 +131,26 @@ SAMPLE_DATA = {
             "radius_mean": 17.99, "texture_mean": 21.60, "perimeter_mean": 122.8, "area_mean": 1001.0,
             "smoothness_mean": 0.118, "compactness_mean": 0.277, "concavity_mean": 0.300,
             "concave_points_mean": 0.147, "symmetry_mean": 0.241, "fractal_dimension_mean": 0.078
+        }
+    },
+    "parkinsons": {
+        "normal": {
+            "fo": 197.08, "fhi": 206.90, "flo": 192.05, "jitter_percent": 0.00289,
+            "shimmer": 0.0168, "nhr": 0.0079, "hnr": 26.8, "rpde": 0.38,
+            "dfa": 0.69, "ppe": 0.11
+        },
+        "risk": {
+            "fo": 119.99, "fhi": 157.30, "flo": 74.99, "jitter_percent": 0.00784,
+            "shimmer": 0.0437, "nhr": 0.0221, "hnr": 21.0, "rpde": 0.41,
+            "dfa": 0.82, "ppe": 0.28
+        }
+    },
+    "maternal": {
+        "normal": {
+            "age": 25, "systolic_bp": 110, "diastolic_bp": 70, "bs": 6.8, "body_temp": 98.0, "heart_rate": 72
+        },
+        "risk": {
+            "age": 35, "systolic_bp": 145, "diastolic_bp": 95, "bs": 13.5, "body_temp": 101.0, "heart_rate": 86
         }
     }
 }
@@ -271,6 +307,65 @@ HEALTH_GUIDANCE = {
                 "Maintain periodic routine breast self-awareness."
             ],
             "lifestyle": "Maintain regular physical activity, a nutritious balanced diet, and avoid tobacco exposure.",
+            "status_color": "success"
+        }
+    },
+    "parkinsons": {
+        "High": {
+            "summary": "Vocal acoustic metrics (pitch variability, jitter, shimmer, PPE) indicate elevated dysphonia markers associated with Parkinsonian motor changes.",
+            "recommendations": [
+                "Consult a certified neurologist or movement disorder specialist for a clinical evaluation (UPDRS examination).",
+                "Consider speech-language pathology assessment (e.g. Lee Silverman Voice Treatment - LSVT LOUD).",
+                "Discuss diagnostic motor screenings including resting tremor, rigidity, and gait velocity tests."
+            ],
+            "lifestyle": "Engage in voice therapy exercises, rhythmic auditory stimulation, aerobic physical therapy, and tai chi for balance.",
+            "status_color": "danger"
+        },
+        "Moderate": {
+            "summary": "Certain speech acoustic parameters show borderline frequency variations or micro-tremors.",
+            "recommendations": [
+                "Schedule a baseline neurologic check-up and mention any subtle vocal changes or motor stiffness.",
+                "Repeat acoustic vocal assessment in 3 to 6 months to monitor trends."
+            ],
+            "lifestyle": "Maintain vocal exercises, vocal cord hydration, proper sleep hygiene, and routine daily physical exercise.",
+            "status_color": "warning"
+        },
+        "Low": {
+            "summary": "Your vocal acoustic frequency and perturbation markers are well within typical healthy baseline ranges.",
+            "recommendations": [
+                "Maintain general neurological well-being and routine periodic physical check-ups."
+            ],
+            "lifestyle": "Stay physically active, practice regular cardiovascular exercise, and maintain voice hydration.",
+            "status_color": "success"
+        }
+    },
+    "maternal": {
+        "High": {
+            "summary": "Submitted maternal vital parameters (such as elevated blood pressure, high glucose, or fever) indicate an increased risk of gestational complications.",
+            "recommendations": [
+                "Seek immediate consultation with an obstetrician/gynecologist (OB-GYN) or visit a maternal emergency ward.",
+                "Assess for pre-eclampsia (urinary protein test, liver and platelet panels) and gestational diabetes.",
+                "Monitor maternal blood pressure closely multiple times daily."
+            ],
+            "lifestyle": "Follow strict physician guidance, ensure adequate bed rest in left lateral position, and remain in close contact with your prenatal clinic.",
+            "status_color": "danger"
+        },
+        "Moderate": {
+            "summary": "Some maternal parameters are borderline, warranting increased prenatal monitoring and lifestyle attention.",
+            "recommendations": [
+                "Discuss these readings with your prenatal healthcare provider at your next visit.",
+                "Monitor blood pressure and follow prescribed glucose tolerance screening schedules."
+            ],
+            "lifestyle": "Maintain adequate hydration, consume a balanced prenatal diet with folate and iron, and avoid excess sodium.",
+            "status_color": "warning"
+        },
+        "Low": {
+            "summary": "Maternal vitals and metabolic glucose indicators are within typical reassuring prenatal baseline ranges.",
+            "recommendations": [
+                "Continue attending all regularly scheduled prenatal checkups and ultrasound scans.",
+                "Follow standard prenatal vitamin regimens (folic acid, iron, calcium)."
+            ],
+            "lifestyle": "Enjoy gentle prenatal walking, eat nutrient-dense meals, and maintain restful sleep.",
             "status_color": "success"
         }
     }
@@ -433,6 +528,16 @@ def kidney(request):
 @login_required
 def breast_cancer(request):
     return predict(request, "breast_cancer")
+
+
+@login_required
+def parkinsons(request):
+    return predict(request, "parkinsons")
+
+
+@login_required
+def maternal(request):
+    return predict(request, "maternal")
 
 
 @login_required

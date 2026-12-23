@@ -67,6 +67,8 @@ def dashboard(request):
     liver_count = user_predictions.filter(disease="liver").count()
     kidney_count = user_predictions.filter(disease="kidney").count()
     breast_cancer_count = user_predictions.filter(disease="breast_cancer").count()
+    parkinsons_count = user_predictions.filter(disease="parkinsons").count()
+    maternal_count = user_predictions.filter(disease="maternal").count()
 
     recent_history = user_predictions.order_by("-created_at")[:6]
     profile, _ = Profile.objects.get_or_create(user=request.user)
@@ -82,6 +84,8 @@ def dashboard(request):
             "liver_count": liver_count,
             "kidney_count": kidney_count,
             "breast_cancer_count": breast_cancer_count,
+            "parkinsons_count": parkinsons_count,
+            "maternal_count": maternal_count,
             "recent_history": recent_history,
         }
     )

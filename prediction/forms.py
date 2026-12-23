@@ -462,3 +462,121 @@ class BreastCancerForm(forms.Form):
         help_text="Coastline approximation measurement - 1."
     )
 
+
+class ParkinsonsForm(forms.Form):
+    fo = forms.FloatField(
+        label="Average Vocal Fundamental Frequency - MDVP:Fo (Hz)",
+        min_value=70.0,
+        max_value=300.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 154.2"}),
+        help_text="Mean pitch frequency of sustained vowel phonation in Hz (normal adult range ~85-255 Hz)."
+    )
+    fhi = forms.FloatField(
+        label="Maximum Vocal Fundamental Frequency - MDVP:Fhi (Hz)",
+        min_value=80.0,
+        max_value=600.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 197.1"}),
+        help_text="Highest fundamental pitch frequency recorded during phonation."
+    )
+    flo = forms.FloatField(
+        label="Minimum Vocal Fundamental Frequency - MDVP:Flo (Hz)",
+        min_value=50.0,
+        max_value=260.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 116.3"}),
+        help_text="Lowest fundamental pitch frequency recorded during phonation."
+    )
+    jitter_percent = forms.FloatField(
+        label="MDVP Jitter (%)",
+        min_value=0.0001,
+        max_value=0.05,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.0001", "placeholder": "e.g. 0.0062"}),
+        help_text="Cycle-to-cycle variation of fundamental frequency; values above 0.01 (1%) suggest dysphonia."
+    )
+    shimmer = forms.FloatField(
+        label="MDVP Shimmer (Local Amplitude Perturbation)",
+        min_value=0.001,
+        max_value=0.15,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.001", "placeholder": "e.g. 0.029"}),
+        help_text="Cycle-to-cycle amplitude perturbation; values above 0.038 (3.8%) suggest vocal instability."
+    )
+    nhr = forms.FloatField(
+        label="Noise-to-Harmonics Ratio (NHR)",
+        min_value=0.0,
+        max_value=0.4,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.001", "placeholder": "e.g. 0.024"}),
+        help_text="Ratio of acoustic noise to harmonic energy; elevated in vocal fold tremors and parkinsonian speech."
+    )
+    hnr = forms.FloatField(
+        label="Harmonics-to-Noise Ratio (HNR in dB)",
+        min_value=5.0,
+        max_value=40.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 21.8"}),
+        help_text="Ratio of harmonic sound energy to noise; healthy vocalization typically exceeds 20 dB."
+    )
+    rpde = forms.FloatField(
+        label="Recurrence Period Density Entropy (RPDE)",
+        min_value=0.1,
+        max_value=0.9,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "placeholder": "e.g. 0.49"}),
+        help_text="Nonlinear dynamic complexity measure quantifying deviation from periodic vocal oscillation."
+    )
+    dfa = forms.FloatField(
+        label="Detrended Fluctuation Analysis (DFA)",
+        min_value=0.4,
+        max_value=1.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "placeholder": "e.g. 0.71"}),
+        help_text="Signal fractal scaling exponent characterizing speech turbulence and vocal roughness."
+    )
+    ppe = forms.FloatField(
+        label="Pitch Period Entropy (PPE)",
+        min_value=0.01,
+        max_value=0.7,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "placeholder": "e.g. 0.20"}),
+        help_text="Impaired pitch period entropy; measures natural frequency micro-tremors specific to Parkinsonism."
+    )
+
+
+class MaternalForm(forms.Form):
+    age = forms.FloatField(
+        label="Maternal Age (Years)",
+        min_value=10,
+        max_value=75,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 28"}),
+        help_text="Age of the pregnant woman in years."
+    )
+    systolic_bp = forms.FloatField(
+        label="Systolic Blood Pressure (mmHg)",
+        min_value=60,
+        max_value=220,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 120"}),
+        help_text="Upper reading of blood pressure in mmHg; ≥140 mmHg indicates gestational hypertension."
+    )
+    diastolic_bp = forms.FloatField(
+        label="Diastolic Blood Pressure (mmHg)",
+        min_value=40,
+        max_value=140,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 80"}),
+        help_text="Lower reading of blood pressure in mmHg; ≥90 mmHg indicates pre-eclampsia concern."
+    )
+    bs = forms.FloatField(
+        label="Blood Glucose - BS (mmol/L)",
+        min_value=3.0,
+        max_value=25.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 7.5"}),
+        help_text="Random blood sugar in mmol/L; normal pregnancy fasting is usually under 7.8 mmol/L."
+    )
+    body_temp = forms.FloatField(
+        label="Body Temperature (°F)",
+        min_value=95.0,
+        max_value=106.0,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "0.1", "placeholder": "e.g. 98.6"}),
+        help_text="Oral or axillary body temperature in degrees Fahrenheit; >100.4°F indicates fever."
+    )
+    heart_rate = forms.FloatField(
+        label="Resting Heart Rate (bpm)",
+        min_value=40,
+        max_value=180,
+        widget=forms.NumberInput(attrs={"class": "form-control", "placeholder": "e.g. 74"}),
+        help_text="Resting pulse rate in beats per minute."
+    )
+

@@ -36,6 +36,8 @@ FILES = {
     "diabetes": ("diabetes.csv", "Outcome"),
     "kidney": ("kidney.csv", "target"),
     "breast_cancer": ("breast_cancer.csv", "target"),
+    "parkinsons": ("parkinsons.csv", "status"),
+    "maternal": ("maternal.csv", "RiskLevel"),
 }
 
 ALIASES = {
@@ -84,6 +86,16 @@ ALIASES = {
         "smoothnessmean": "smoothness_mean", "compactnessmean": "compactness_mean",
         "concavitymean": "concavity_mean", "concavepointsmean": "concave_points_mean",
         "symmetrymean": "symmetry_mean", "fractaldimensionmean": "fractal_dimension_mean"
+    },
+    "parkinsons": {
+        "mdvpfohz": "fo", "mdvpfhihz": "fhi", "mdvpflohz": "flo",
+        "mdvpjitter": "jitter_percent", "mdvpjitterpercent": "jitter_percent", "mdvpjitterabs": "jitter_abs",
+        "mdvpshimmer": "shimmer", "nhr": "nhr", "hnr": "hnr",
+        "rpde": "rpde", "dfa": "dfa", "spread1": "spread1", "spread2": "spread2", "ppe": "ppe"
+    },
+    "maternal": {
+        "age": "age", "systolicbp": "systolic_bp", "diastolicbp": "diastolic_bp",
+        "bs": "bs", "bodytemp": "body_temp", "heartrate": "heart_rate"
     }
 }
 
@@ -100,9 +112,12 @@ def load_data(disease, filename, target):
     if target_col is None:
         raise ValueError(f"{filename}: target column '{target}' not found. Available columns: {list(df.columns)}")
     y = df.pop(target_col)
-    y = y.replace({1: 1, 2: 0, "1": 1, "2": 0, "yes": 1, "no": 0, "Yes": 1, "No": 0,
-                   "Male": 1, "Female": 0, "Liver": 1, "No Liver": 0})
-    y = pd.to_numeric(y, errors="coerce")
+    if disease == "maternal":
+        y = y.astype(str).str.lower().apply(lambda v: 1 if "high" in v else 0)
+    else:
+        y = y.replace({1: 1, 2: 0, "1": 1, "2": 0, "yes": 1, "no": 0, "Yes": 1, "No": 0,
+                       "Male": 1, "Female": 0, "Liver": 1, "No Liver": 0})
+        y = pd.to_numeric(y, errors="coerce")
     valid = y.notna()
     X, y = df.loc[valid].copy(), y.loc[valid].astype(int)
     rename = {}
@@ -122,7 +137,9 @@ def load_data(disease, filename, target):
         "liver": ["age","gender","total_bilirubin","direct_bilirubin","alkaline_phosphotase","alamine_aminotransferase","aspartate_aminotransferase","total_proteins","albumin","albumin_and_globulin_ratio"],
         "diabetes": ["pregnancies","glucose","blood_pressure","skin_thickness","insulin","bmi","diabetes_pedigree_function","age"],
         "kidney": ["age", "bp", "sg", "al", "su", "bgr", "bu", "sc", "sod", "pot", "hemo"],
-        "breast_cancer": ["radius_mean", "texture_mean", "perimeter_mean", "area_mean", "smoothness_mean", "compactness_mean", "concavity_mean", "concave_points_mean", "symmetry_mean", "fractal_dimension_mean"]
+        "breast_cancer": ["radius_mean", "texture_mean", "perimeter_mean", "area_mean", "smoothness_mean", "compactness_mean", "concavity_mean", "concave_points_mean", "symmetry_mean", "fractal_dimension_mean"],
+        "parkinsons": ["fo", "fhi", "flo", "jitter_percent", "shimmer", "nhr", "hnr", "rpde", "dfa", "ppe"],
+        "maternal": ["age", "systolic_bp", "diastolic_bp", "bs", "body_temp", "heart_rate"],
     }[disease]
     missing = [c for c in expected if c not in X.columns]
     if missing:

@@ -60,7 +60,7 @@
 
     <!-- Analytics Stats Strip -->
     <div class="row g-3 g-lg-4 mb-5">
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="text-muted small fw-semibold text-uppercase">Total</span>
@@ -71,7 +71,7 @@
         </div>
       </div>
 
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="text-muted small fw-semibold text-uppercase">Heart</span>
@@ -82,7 +82,7 @@
         </div>
       </div>
 
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="text-muted small fw-semibold text-uppercase">Diabetes</span>
@@ -93,7 +93,7 @@
         </div>
       </div>
 
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="text-muted small fw-semibold text-uppercase">Liver</span>
@@ -104,7 +104,7 @@
         </div>
       </div>
 
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="text-muted small fw-semibold text-uppercase">Kidney</span>
@@ -115,14 +115,36 @@
         </div>
       </div>
 
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-md-4 col-lg-3">
         <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
           <div class="d-flex align-items-center justify-content-between mb-2">
             <span class="text-muted small fw-semibold text-uppercase">Breast Cancer</span>
-            <div class="bg-danger-subtle text-pink p-2 rounded-3" style="color: #d63384 !important;"><i class="bi bi-gender-female fs-6"></i></div>
+            <div class="p-2 rounded-3" style="background-color: #fce8f3; color: #d63384;"><i class="bi bi-gender-female fs-6"></i></div>
           </div>
           <h3 class="fw-extrabold mb-0" style="color: #d63384;">{{ breast_cancer_count }}</h3>
           <small class="text-muted">Biopsy checks</small>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Parkinson's</span>
+            <div class="p-2 rounded-3" style="background-color: #ede9fe; color: #6f42c1;"><i class="bi bi-soundwave fs-6"></i></div>
+          </div>
+          <h3 class="fw-extrabold mb-0" style="color: #6f42c1;">{{ parkinsons_count }}</h3>
+          <small class="text-muted">Neuro vocal checks</small>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="card shadow-sm border-0 rounded-4 p-3 h-100 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-muted small fw-semibold text-uppercase">Maternal Risk</span>
+            <div class="bg-success-subtle text-success p-2 rounded-3"><i class="bi bi-person-hearts fs-6"></i></div>
+          </div>
+          <h3 class="fw-extrabold text-success mb-0">{{ maternal_count }}</h3>
+          <small class="text-muted">Obstetric checks</small>
         </div>
       </div>
     </div>
@@ -197,17 +219,17 @@
         </div>
 
         <!-- Chronic Kidney Disease Card -->
-        <div class="col-md-6 col-lg-6">
+        <div class="col-md-6 col-lg-4">
           <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4 border-info">
             <div class="d-flex align-items-center justify-content-between mb-3">
               <div class="bg-info text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
                 <i class="bi bi-shield-plus fs-5"></i>
               </div>
-              <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill">13 Parameters</span>
+              <span class="badge bg-info-subtle text-info px-3 py-1 rounded-pill">11 Parameters</span>
             </div>
             <h4 class="fw-bold mb-2">Chronic Kidney Disease (CKD)</h4>
             <p class="text-muted small mb-4">
-              Assesses renal filtration metrics including serum creatinine, blood urea, albumin, hemoglobin, hypertension, and specific gravity.
+              Assesses renal filtration metrics including serum creatinine, blood urea, albumin, hemoglobin, and specific gravity.
             </p>
             <a href="{% url 'predict_kidney' %}" class="btn btn-outline-info text-dark w-100 mt-auto">
               Start Kidney Assessment <i class="bi bi-arrow-right ms-1"></i>
@@ -216,7 +238,7 @@
         </div>
 
         <!-- Breast Cancer Card -->
-        <div class="col-md-6 col-lg-6">
+        <div class="col-md-6 col-lg-4">
           <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4" style="border-top-color: #d63384 !important;">
             <div class="d-flex align-items-center justify-content-between mb-3">
               <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 48px; height: 48px; background-color: #d63384;">
@@ -231,6 +253,52 @@
             <a href="{% url 'predict_breast_cancer' %}" class="btn w-100 mt-auto" style="border: 1px solid #d63384; color: #d63384;">
               Start Breast Cancer Assessment <i class="bi bi-arrow-right ms-1"></i>
             </a>
+          </div>
+        </div>
+
+        <!-- Parkinson's Disease Card -->
+        <div class="col-md-6 col-lg-4">
+          <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4" style="border-top-color: #6f42c1 !important;">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 48px; height: 48px; background-color: #6f42c1;">
+                <i class="bi bi-soundwave fs-5"></i>
+              </div>
+              <span class="badge px-3 py-1 rounded-pill" style="background-color: #ede9fe; color: #6f42c1;">10 Acoustic Features</span>
+            </div>
+            <h4 class="fw-bold mb-2">Parkinson's Disease</h4>
+            <p class="text-muted small mb-4">
+              Evaluates vocal acoustic markers including fundamental frequencies, jitter, shimmer, HNR, RPDE, DFA, and pitch period entropy.
+            </p>
+            <a href="{% url 'predict_parkinsons' %}" class="btn w-100 mt-auto" style="border: 1px solid #6f42c1; color: #6f42c1;">
+              Start Parkinson's Assessment <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Maternal Health Risk Card -->
+        <div class="col-md-12 col-lg-12">
+          <div class="card shadow-sm border-0 rounded-4 h-100 p-4 transition-hover bg-white border-top border-4 border-success">
+            <div class="row align-items-center g-3">
+              <div class="col-md-8">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px;">
+                    <i class="bi bi-person-hearts fs-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="fw-bold mb-0">Maternal Health Risk</h4>
+                    <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill mt-1">6 Vital Parameters</span>
+                  </div>
+                </div>
+                <p class="text-muted small mb-0">
+                  Evaluates pregnancy-specific clinical markers including maternal age, systolic &amp; diastolic blood pressure, blood glucose, body temperature, and heart rate.
+                </p>
+              </div>
+              <div class="col-md-4 text-md-end">
+                <a href="{% url 'predict_maternal' %}" class="btn btn-outline-success w-100">
+                  Start Maternal Assessment <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -280,6 +348,10 @@
                       <span class="badge bg-info-subtle text-info"><i class="bi bi-shield-plus me-1"></i> Kidney Disease</span>
                     {% elif item.disease == 'breast_cancer' %}
                       <span class="badge bg-danger-subtle" style="color: #d63384 !important;"><i class="bi bi-gender-female me-1"></i> Breast Cancer</span>
+                    {% elif item.disease == 'parkinsons' %}
+                      <span class="badge" style="background-color: #ede9fe; color: #6f42c1;"><i class="bi bi-soundwave me-1"></i> Parkinson's Disease</span>
+                    {% elif item.disease == 'maternal' %}
+                      <span class="badge bg-success-subtle text-success"><i class="bi bi-person-hearts me-1"></i> Maternal Health Risk</span>
                     {% else %}
                       <span class="badge bg-secondary-subtle text-secondary">{{ item.get_disease_display }}</span>
                     {% endif %}

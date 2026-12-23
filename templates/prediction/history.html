@@ -33,6 +33,12 @@
         <a href="{% url 'predict_breast_cancer' %}" class="btn btn-sm" style="border: 1px solid #d63384; color: #d63384;">
           <i class="bi bi-gender-female me-1"></i> Breast Cancer Check
         </a>
+        <a href="{% url 'predict_parkinsons' %}" class="btn btn-sm" style="border: 1px solid #6f42c1; color: #6f42c1;">
+          <i class="bi bi-soundwave me-1"></i> Parkinson's Check
+        </a>
+        <a href="{% url 'predict_maternal' %}" class="btn btn-outline-success btn-sm">
+          <i class="bi bi-person-hearts me-1"></i> Maternal Risk Check
+        </a>
       </div>
     </div>
 
@@ -51,6 +57,8 @@
               <option value="liver" {% if disease_filter == 'liver' %}selected{% endif %}>Liver Disease</option>
               <option value="kidney" {% if disease_filter == 'kidney' %}selected{% endif %}>Chronic Kidney Disease</option>
               <option value="breast_cancer" {% if disease_filter == 'breast_cancer' %}selected{% endif %}>Breast Cancer</option>
+              <option value="parkinsons" {% if disease_filter == 'parkinsons' %}selected{% endif %}>Parkinson's Disease</option>
+              <option value="maternal" {% if disease_filter == 'maternal' %}selected{% endif %}>Maternal Health Risk</option>
             </select>
           </div>
           {% if disease_filter %}
@@ -105,6 +113,14 @@
                     {% elif record.disease == 'breast_cancer' %}
                       <span class="badge px-2 py-1" style="background-color: #fce8f3; color: #d63384;">
                         <i class="bi bi-gender-female me-1"></i> Breast Cancer
+                      </span>
+                    {% elif record.disease == 'parkinsons' %}
+                      <span class="badge px-2 py-1" style="background-color: #ede9fe; color: #6f42c1;">
+                        <i class="bi bi-soundwave me-1"></i> Parkinson's Disease
+                      </span>
+                    {% elif record.disease == 'maternal' %}
+                      <span class="badge bg-success-subtle text-success px-2 py-1">
+                        <i class="bi bi-person-hearts me-1"></i> Maternal Health Risk
                       </span>
                     {% else %}
                       <span class="badge bg-secondary-subtle text-secondary px-2 py-1">{{ record.get_disease_display }}</span>
