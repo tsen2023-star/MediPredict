@@ -206,7 +206,7 @@ a {
 .hero-image-card {
     background: white;
     border-radius: 25px;
-    padding: 25px;
+    padding: 25px 25px 56px;
     box-shadow: 0 25px 70px rgba(31, 88, 137, 0.13);
     border: 1px solid rgba(255, 255, 255, 0.9);
 }
@@ -328,8 +328,8 @@ a {
 
 .hero-floating-card {
     position: absolute;
-    bottom: -18px;
-    left: -15px;
+    bottom: -24px;
+    left: 20px;
     display: flex;
     align-items: center;
     gap: 13px;
