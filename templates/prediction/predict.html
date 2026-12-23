@@ -116,6 +116,28 @@
                 </div>
               {% endif %}
 
+              {% if result.top_factors %}
+                <div class="bg-white p-4 rounded-4 border mt-4">
+                  <h6 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-sliders2 me-2 text-primary"></i>Top Model Influencing Factors
+                  </h6>
+                  <p class="text-muted small mb-3">Parameters that carry the highest statistical weight in this trained model.</p>
+                  <div class="row g-3">
+                    {% for factor in result.top_factors %}
+                      <div class="col-md-6">
+                        <div class="d-flex justify-content-between small mb-1">
+                          <span class="fw-medium text-dark">{{ factor.label }}</span>
+                          <span class="text-primary fw-semibold">Value: {{ factor.value }} ({{ factor.weight }}%)</span>
+                        </div>
+                        <div class="progress" style="height: 6px;">
+                          <div class="progress-bar bg-primary" style="width: {{ factor.weight }}%;"></div>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+
               <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-2">
                 <div class="d-flex gap-2 flex-wrap">
                   <a href="{% url 'prediction_detail' result.record.id %}" class="btn btn-outline-primary btn-sm">
@@ -124,6 +146,11 @@
                   <a href="{% url 'prediction_report' result.record.id %}" class="btn btn-primary btn-sm">
                     <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF Report
                   </a>
+                  {% if config.specialist %}
+                    <a href="{% url 'hospitals' %}?specialty={{ config.specialist|urlencode }}" class="btn btn-outline-success btn-sm">
+                      <i class="bi bi-hospital me-1"></i> Find {{ config.specialist }} Hospitals
+                    </a>
+                  {% endif %}
                 </div>
                 <a href="{% url 'prediction_history' %}" class="btn btn-secondary btn-sm">
                   <i class="bi bi-clock-history me-1"></i> Full Prediction History
@@ -156,6 +183,33 @@
           </div>
 
           <div class="card-body p-4 p-md-5">
+            {% if disease_key == 'diabetes' %}
+              <div class="alert alert-light border rounded-3 p-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                  <strong class="small text-dark"><i class="bi bi-calculator me-1 text-primary"></i> Quick BMI Calculator</strong>
+                  <span class="small text-muted">Compute BMI from height &amp; weight</span>
+                </div>
+                <div class="row g-2 align-items-center">
+                  <div class="col-sm-4">
+                    <input type="number" id="bmiHeightCm" class="form-control form-control-sm" placeholder="Height (cm), e.g. 170" min="50" max="250" step="0.1">
+                  </div>
+                  <div class="col-sm-4">
+                    <input type="number" id="bmiWeightKg" class="form-control form-control-sm" placeholder="Weight (kg), e.g. 70" min="20" max="300" step="0.1">
+                  </div>
+                  <div class="col-sm-4 d-grid">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="computeBMI()">Apply to BMI Field</button>
+                  </div>
+                </div>
+              </div>
+            {% elif disease_key == 'liver' %}
+              <div class="alert alert-light border rounded-3 p-3 mb-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <span class="small text-dark"><i class="bi bi-calculator me-1 text-warning"></i> <strong>A/G Ratio Helper:</strong> Automatically estimate Albumin/Globulin Ratio from Total Proteins &amp; Albumin fields.</span>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="computeAGRatio()">Compute A/G Ratio</button>
+                </div>
+              </div>
+            {% endif %}
+
             <form method="POST" novalidate id="predictionForm">
               {% csrf_token %}
 
@@ -190,7 +244,10 @@
                 <button type="submit" class="btn btn-primary btn-lg px-4" id="submitBtn">
                   <i class="bi bi-cpu me-2"></i> Compute Prediction
                 </button>
-                <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                <button type="button" class="btn btn-outline-secondary btn-lg" onclick="clearPredictionForm()">
+                  <i class="bi bi-eraser me-1"></i> Clear
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn btn-link text-secondary text-decoration-none">
                   Cancel
                 </a>
               </div>
@@ -232,7 +289,47 @@ function loadSample(type) {
   }
 }
 
+function clearPredictionForm() {
+  const form = document.getElementById('predictionForm');
+  if (!form) return;
+  form.querySelectorAll('input:not([type=hidden]), select').forEach(el => {
+    if (el.tagName === 'SELECT') el.selectedIndex = 0;
+    else el.value = '';
+  });
+}
+
+function computeBMI() {
+  const h = parseFloat(document.getElementById('bmiHeightCm')?.value);
+  const w = parseFloat(document.getElementById('bmiWeightKg')?.value);
+  const target = document.getElementById('id_bmi');
+  if (target && h > 0 && w > 0) {
+    const hm = h / 100.0;
+    target.value = (w / (hm * hm)).toFixed(1);
+    target.dispatchEvent(new Event('change'));
+  }
+}
+
+function computeAGRatio() {
+  const tp = parseFloat(document.getElementById('id_total_proteins')?.value);
+  const alb = parseFloat(document.getElementById('id_albumin')?.value);
+  const target = document.getElementById('id_albumin_and_globulin_ratio');
+  if (target && tp > alb && alb > 0) {
+    const glob = tp - alb;
+    target.value = (alb / glob).toFixed(2);
+    target.dispatchEvent(new Event('change'));
+  }
+}
+
 document.addEventListener("DOMContentLoaded", function() {
+  const form = document.getElementById("predictionForm");
+  const submitBtn = document.getElementById("submitBtn");
+  if (form && submitBtn) {
+    form.addEventListener("submit", function() {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Evaluating Model...';
+    });
+  }
+
   const resultElement = document.getElementById("predictionResult");
   if (resultElement) {
     resultElement.scrollIntoView({ behavior: "smooth", block: "start" });

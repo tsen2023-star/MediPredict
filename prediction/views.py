@@ -1,3 +1,4 @@
+import csv
 import json
 from pathlib import Path
 import joblib
@@ -26,6 +27,7 @@ CONFIG = {
         "title": "Heart Disease",
         "icon": "bi-heart-pulse-fill",
         "badge": "Cardiovascular",
+        "specialist": "Cardiology",
         "description": "Assess cardiovascular indicators against benchmark clinical data."
     },
     "liver": {
@@ -34,6 +36,7 @@ CONFIG = {
         "title": "Liver Disease",
         "icon": "bi-bandaid-fill",
         "badge": "Hepatic",
+        "specialist": "Hepatology",
         "description": "Evaluate liver enzymes, bilirubin, and protein levels."
     },
     "diabetes": {
@@ -42,6 +45,7 @@ CONFIG = {
         "title": "Diabetes",
         "icon": "bi-droplet-fill",
         "badge": "Metabolic",
+        "specialist": "Endocrinology",
         "description": "Examine glucose, BMI, and metabolic markers."
     },
     "kidney": {
@@ -50,6 +54,7 @@ CONFIG = {
         "title": "Kidney Disease (CKD)",
         "icon": "bi-shield-plus",
         "badge": "Renal",
+        "specialist": "Nephrology",
         "description": "Assess kidney filtration efficiency, urea, creatinine, and urinalysis markers."
     },
     "breast_cancer": {
@@ -58,6 +63,7 @@ CONFIG = {
         "title": "Breast Cancer (Diagnostic)",
         "icon": "bi-gender-female",
         "badge": "Oncology",
+        "specialist": "Oncology",
         "description": "Analyze fine needle aspirate (FNA) cell nucleus characteristics."
     },
     "parkinsons": {
@@ -66,6 +72,7 @@ CONFIG = {
         "title": "Parkinson's Disease",
         "icon": "bi-soundwave",
         "badge": "Neurological",
+        "specialist": "Neurology",
         "description": "Analyze vocal acoustic features for early neurological speech impairment markers."
     },
     "maternal": {
@@ -74,6 +81,7 @@ CONFIG = {
         "title": "Maternal Health Risk",
         "icon": "bi-person-hearts",
         "badge": "Obstetric",
+        "specialist": "Critical Care",
         "description": "Evaluate gestational blood pressure, blood glucose, and vital markers during pregnancy."
     },
     "heart_failure": {
@@ -82,6 +90,7 @@ CONFIG = {
         "title": "Heart Failure Risk",
         "icon": "bi-heart-half",
         "badge": "Cardiac Clinical",
+        "specialist": "Cardiology",
         "description": "Assess ejection fraction, CPK, serum creatinine, sodium, and comorbidities."
     },
     "hepatitis": {
@@ -90,6 +99,7 @@ CONFIG = {
         "title": "Hepatitis C & Fibrosis",
         "icon": "bi-virus",
         "badge": "Hepatic Virology",
+        "specialist": "Hepatology",
         "description": "Evaluate albumin, ALT, AST, GGT, bilirubin, and cholinesterase biomarkers."
     },
     "thyroid": {
@@ -98,6 +108,7 @@ CONFIG = {
         "title": "Thyroid Risk Assessment",
         "icon": "bi-clipboard2-heart",
         "badge": "Endocrine",
+        "specialist": "Endocrinology",
         "description": "Analyze thyroid hormone status, nodule pathology, physical exam, and risk indicators."
     },
 }
@@ -611,6 +622,24 @@ def predict(request, disease):
 
                     guidance = HEALTH_GUIDANCE.get(disease, {}).get(level, {})
 
+                    # Extract top contributing parameters from model feature importances
+                    top_factors = []
+                    estimator = model.named_steps.get("model") if hasattr(model, "named_steps") else model
+                    cols = feature_names or list(row.columns)
+                    if hasattr(estimator, "feature_importances_") and len(estimator.feature_importances_) == len(cols):
+                        pairs = sorted(
+                            zip(cols, estimator.feature_importances_),
+                            key=lambda x: x[1],
+                            reverse=True,
+                        )[:5]
+                        for feat, imp in pairs:
+                            label = form.fields[feat].label if feat in form.fields else feat.replace("_", " ").title()
+                            top_factors.append({
+                                "label": label,
+                                "value": clean_dict.get(feat, ""),
+                                "weight": round(float(imp) * 100, 1),
+                            })
+
                     result = {
                         "score": percentage,
                         "level": level,
@@ -620,6 +649,7 @@ def predict(request, disease):
                         "outcome_text": outcome_text,
                         "outcome_badge": outcome_badge,
                         "is_positive": is_positive,
+                        "top_factors": top_factors,
                     }
                     messages.success(request, f"Preliminary {title} risk assessment generated successfully.")
 
@@ -766,6 +796,33 @@ def prediction_report(request, pk):
 
     response = HttpResponse(pdf_bytes, content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="MediPredict_Report_{record.id}_{record.disease}.pdf"'
+    return response
+
+
+@login_required
+def prediction_export_csv(request):
+    """Export authenticated user's prediction history as a CSV file."""
+    disease_filter = request.GET.get("disease", "").strip()
+    records = PredictionRecord.objects.filter(user=request.user)
+    if disease_filter in CONFIG:
+        records = records.filter(disease=disease_filter)
+    records = records.order_by("-created_at")
+
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = f'attachment; filename="MediPredict_History_{request.user.username}.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow(["Record ID", "Date (UTC)", "Disease Module", "Risk Score (%)", "Risk Category", "ML Model", "Input Parameters (JSON)"])
+    for r in records:
+        writer.writerow([
+            r.id,
+            r.created_at.strftime("%Y-%m-%d %H:%M:%S") if r.created_at else "",
+            r.get_disease_display(),
+            r.risk_score,
+            r.risk_level,
+            r.model_used or "Random Forest",
+            json.dumps(r.input_data or {}),
+        ])
     return response
 
 

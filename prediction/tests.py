@@ -222,6 +222,24 @@ class PredictionTests(TestCase):
         self.assertEqual(dash.status_code, 200)
         self.assertContains(dash, "riskTrendChart")
 
+        # CSV export only includes owner's records
+        csv_resp = self.client.get(reverse("prediction_export_csv"))
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertEqual(csv_resp["Content-Type"], "text/csv")
+        self.assertIn(b"Heart Failure Risk", csv_resp.content)
+
+    def test_prediction_explainability_and_specialist_link(self):
+        self.client.login(username="patient1", password="Password123!")
+        payload = {
+            "age": 60, "sex": 1, "cp": 2, "trestbps": 150, "chol": 260,
+            "fbs": 1, "restecg": 1, "thalach": 130, "exang": 1, "oldpeak": 2.3,
+            "slope": 2, "ca": 2, "thal": 2,
+        }
+        resp = self.client.post(reverse("predict_heart"), payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Top Model Influencing Factors")
+        self.assertContains(resp, "Find Cardiology Hospitals")
+
     def test_prediction_detail_authorization_protection(self):
         record1 = PredictionRecord.objects.create(
             user=self.user1,

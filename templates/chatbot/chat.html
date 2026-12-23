@@ -32,6 +32,15 @@
         </div>
       </div>
 
+      <div class="chat-quick-prompts" id="quickPrompts">
+        <button type="button" class="chat-chip" data-prompt="How do I use MediPredict?">How to use MediPredict</button>
+        <button type="button" class="chat-chip" data-prompt="What are key heart disease risk factors?">Heart risk factors</button>
+        <button type="button" class="chat-chip" data-prompt="Explain kidney disease creatinine and urea biomarkers">Kidney biomarkers</button>
+        <button type="button" class="chat-chip" data-prompt="How does diabetes screening work?">Diabetes &amp; HbA1c</button>
+        <button type="button" class="chat-chip" data-prompt="Tell me about maternal health risk">Maternal health</button>
+        <button type="button" class="chat-chip" data-prompt="How do I find nearby hospitals?">Find hospitals</button>
+      </div>
+
       <form id="chatForm" class="chat-form">
         {% csrf_token %}
         <input
@@ -84,14 +93,26 @@ document.addEventListener("DOMContentLoaded", function () {
     messages.scrollTop = messages.scrollHeight;
   }
 
-  form.addEventListener("submit", async function (event) {
-    event.preventDefault();
+  function showTyping() {
+    const wrapper = document.createElement("div");
+    wrapper.className = "chat-message bot-message";
+    wrapper.id = "typingIndicator";
+    wrapper.innerHTML =
+      '<div class="message-avatar"><i class="bi bi-robot"></i></div>' +
+      '<div class="message-content text-muted fst-italic">Thinking...</div>';
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+  }
 
-    const message = input.value.trim();
+  function removeTyping() {
+    const el = document.getElementById("typingIndicator");
+    if (el) el.remove();
+  }
+
+  async function sendPrompt(message) {
     if (!message) return;
-
     addMessage(message, "user-message");
-    input.value = "";
+    showTyping();
 
     try {
       const csrfToken = form.querySelector('[name=csrfmiddlewaretoken]').value;
@@ -105,6 +126,7 @@ document.addEventListener("DOMContentLoaded", function () {
         body: JSON.stringify({ message: message })
       });
 
+      removeTyping();
       if (!response.ok) {
         throw new Error("Assistant request failed");
       }
@@ -116,11 +138,27 @@ document.addEventListener("DOMContentLoaded", function () {
       );
 
     } catch (error) {
+      removeTyping();
       addMessage(
         "The assistant is currently unavailable. Please try again later.",
         "bot-message"
       );
     }
+  }
+
+  document.querySelectorAll(".chat-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      const prompt = chip.getAttribute("data-prompt");
+      sendPrompt(prompt);
+    });
+  });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const message = input.value.trim();
+    if (!message) return;
+    input.value = "";
+    sendPrompt(message);
   });
 });
 </script>

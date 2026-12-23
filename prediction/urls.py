@@ -13,6 +13,7 @@ urlpatterns = [
     path("predict/hepatitis/", views.hepatitis, name="predict_hepatitis"),
     path("predict/thyroid/", views.thyroid, name="predict_thyroid"),
     path("predictions/history/", views.history_list, name="prediction_history"),
+    path("predictions/export/csv/", views.prediction_export_csv, name="prediction_export_csv"),
     path("predictions/<int:pk>/", views.prediction_detail, name="prediction_detail"),
     path("predictions/<int:pk>/report/", views.prediction_report, name="prediction_report"),
     path("predictions/<int:pk>/delete/", views.prediction_delete, name="prediction_delete"),

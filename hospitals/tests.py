@@ -58,6 +58,11 @@ class HospitalTests(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertContains(resp, "Apollo Hospital")
 
+        resp_dropdown = self.client.get(reverse("hospitals"), {"specialty": "Nephrology"})
+        self.assertEqual(resp_dropdown.status_code, 200)
+        self.assertContains(resp_dropdown, "AIIMS New Delhi")
+        self.assertNotContains(resp_dropdown, "Apollo Hospital")
+
     def test_hospital_detail(self):
         self.client.login(username="testuser", password="Password123!")
         resp = self.client.get(reverse("hospital_detail", args=[self.h1.id]))
